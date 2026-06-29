@@ -1,0 +1,34 @@
+# MacFanCtrl - 安装说明
+
+## 第一次使用
+
+1. **拖动** `MacFanCtrl.app` 到 `应用程序`（左侧的 Applications 快捷方式）
+2. **双击** `install-helper.command` 运行 Helper 安装脚本
+   - 系统会弹出密码对话框，输入你的登录密码
+   - 这一步只需做一次
+3. 从 `应用程序` 打开 `MacFanCtrl`
+   - 顶部菜单栏会出现 🌀 图标 + 实时温度/RPM
+   - 点击图标可打开主窗口
+
+## 风扇控制
+
+在主窗口里选中风扇 → 切换模式（自动 / 固定 RPM / 曲线联动）→ 点「应用」。
+
+退出 App 时会自动把所有风扇恢复成「自动」。
+
+## 完全卸载
+
+1. 退出 MacFanCtrl
+2. 双击 `uninstall-helper.command` 卸载 Helper
+3. 把 `MacFanCtrl.app` 拖到废纸篓
+
+## 关于签名
+
+本版本是开发者本机签名版（ad-hoc）。首次打开时 macOS 可能提示「无法验证开发者」：
+- 在 `系统设置 → 隐私与安全性` 底部找到 MacFanCtrl，点「仍然打开」
+- 或者运行：`sudo xattr -dr com.apple.quarantine /Applications/MacFanCtrl.app`
+
+## 系统要求
+
+- macOS 13 Ventura 及以上
+- Apple Silicon (M1 / M2 / M3 / M4 / M5)

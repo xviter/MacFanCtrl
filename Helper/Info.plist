@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleIdentifier</key>
+    <string>com.zhujun.macfanctrl.helper</string>
+    <key>CFBundleName</key>
+    <string>MacFanCtrlHelper</string>
+    <key>CFBundleVersion</key>
+    <string>1</string>
+    <key>CFBundleShortVersionString</key>
+    <string>0.1.0</string>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <!--
+      SMAuthorizedClients: 限定哪些 App 可以与本 Helper 建立 XPC 连接。
+      Production 应填写主 App 的精确 code requirement，例如：
+        anchor apple generic and identifier "com.zhujun.macfanctrl"
+            and certificate leaf[subject.OU] = "<TeamID>"
+      Dev / ad-hoc 签名期间可以暂时放宽。
+    -->
+    <key>SMAuthorizedClients</key>
+    <array>
+        <string>identifier "com.zhujun.macfanctrl"</string>
+    </array>
+</dict>
+</plist>

@@ -1,0 +1,25 @@
+# Xcode / XcodeGen
+*.xcodeproj/
+!project.yml
+build/
+DerivedData/
+
+# macOS
+.DS_Store
+
+# Swift
+*.swiftpm/
+.build/
+Package.resolved
+
+# User
+xcuserdata/
+*.xcuserstate
+
+# 本地临时
+dist-extras/*.command.bak
+/tmp/
+
+# 备份
+backup/
+*.bak

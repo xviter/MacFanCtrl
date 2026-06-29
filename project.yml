@@ -1,0 +1,117 @@
+name: MacFanCtrl
+options:
+  bundleIdPrefix: com.zhujun.macfanctrl
+  deploymentTarget:
+    macOS: "13.0"
+  createIntermediateGroups: true
+  generateEmptyDirectories: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    DEVELOPMENT_TEAM: ""              # 填你的 Apple Developer Team ID 后可签名
+    CODE_SIGN_STYLE: Automatic
+    ENABLE_HARDENED_RUNTIME: YES
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+
+targets:
+
+  # ─────────────────────────────────────────────────────────
+  # 主 App
+  # ─────────────────────────────────────────────────────────
+  MacFanCtrl:
+    type: application
+    platform: macOS
+    sources:
+      - path: App
+        excludes:
+          - "**/.DS_Store"
+      - path: Shared
+        excludes:
+          - "**/.DS_Store"
+    info:
+      path: App/Resources/Info.plist
+      properties:
+        CFBundleName: MacFanCtrl
+        CFBundleDisplayName: Mac 风扇控制
+        CFBundleIdentifier: com.zhujun.macfanctrl
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        LSMinimumSystemVersion: "13.0"
+        LSUIElement: true
+        CFBundleIconName: AppIcon
+        NSHumanReadableCopyright: "© 2026 zhujun"
+        NSSupportsAutomaticTermination: false
+        NSSupportsSuddenTermination: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.zhujun.macfanctrl
+        SWIFT_OBJC_BRIDGING_HEADER: App/Bridge/MacFanCtrl-Bridging-Header.h
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        GENERATE_INFOPLIST_FILE: NO
+        ENABLE_APP_SANDBOX: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    dependencies:
+      - target: MacFanCtrlHelper
+    postBuildScripts:
+      - name: "Embed Helper & LaunchDaemon plist"
+        script: |
+          set -euo pipefail
+          APP="${BUILT_PRODUCTS_DIR}/${PRODUCT_NAME}.app"
+          HELPER_BIN="${BUILT_PRODUCTS_DIR}/MacFanCtrlHelper"
+
+          # 1. 把 Helper 可执行文件放到 Contents/MacOS/
+          if [ -f "${HELPER_BIN}" ]; then
+            mkdir -p "${APP}/Contents/MacOS"
+            cp "${HELPER_BIN}" "${APP}/Contents/MacOS/MacFanCtrlHelper"
+            chmod +x "${APP}/Contents/MacOS/MacFanCtrlHelper"
+          else
+            echo "WARNING: Helper binary not found at ${HELPER_BIN}" >&2
+          fi
+
+          # 2. 把 launchd daemon plist 放到 Contents/Library/LaunchDaemons/
+          DAEMON_DIR="${APP}/Contents/Library/LaunchDaemons"
+          mkdir -p "${DAEMON_DIR}"
+          cp "${SRCROOT}/Helper/com.zhujun.macfanctrl.helper.plist" \
+             "${DAEMON_DIR}/com.zhujun.macfanctrl.helper.plist"
+
+          # 3. 重新签名 Helper（ad-hoc / 当前身份）
+          codesign --force --sign "${EXPANDED_CODE_SIGN_IDENTITY:--}" \
+                   --timestamp=none \
+                   "${APP}/Contents/MacOS/MacFanCtrlHelper" || true
+          # 4. 重新签名 App 整体
+          codesign --force --sign "${EXPANDED_CODE_SIGN_IDENTITY:--}" \
+                   --timestamp=none \
+                   --deep \
+                   "${APP}" || true
+
+  # ─────────────────────────────────────────────────────────
+  # 特权 Helper（命令行工具，由 launchd 启动）
+  # ─────────────────────────────────────────────────────────
+  MacFanCtrlHelper:
+    type: tool
+    platform: macOS
+    sources:
+      - path: Helper
+        excludes:
+          - "**/.DS_Store"
+          - "Info.plist"
+          - "com.zhujun.macfanctrl.helper.plist"
+      - path: Shared
+        excludes:
+          - "**/.DS_Store"
+      - path: App/Bridge/SMC.h
+      - path: App/Bridge/SMC.m
+    settings:
+      base:
+        PRODUCT_NAME: MacFanCtrlHelper
+        PRODUCT_BUNDLE_IDENTIFIER: com.zhujun.macfanctrl.helper
+        MACOSX_DEPLOYMENT_TARGET: "13.0"
+        SWIFT_OBJC_BRIDGING_HEADER: Helper/MacFanCtrlHelper-Bridging-Header.h
+        # 把 Info.plist 嵌入 __TEXT,__info_plist 段：codesign / SMAppService 需要
+        CREATE_INFOPLIST_SECTION_IN_BINARY: YES
+        INFOPLIST_FILE: Helper/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        ENABLE_HARDENED_RUNTIME: YES
+        SKIP_INSTALL: YES
